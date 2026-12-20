@@ -1,0 +1,82 @@
+[
+  {
+    "name": "Driveway Dash",
+    "startX": 420,
+    "goalX": 1280,
+    "requiredHits": 2,
+    "objective": "Bump two yard props and cross the finish.",
+    "props": [
+      { "name": "Starter Cone", "role": "soft marker", "x": 740, "y": 640, "radius": 28, "color": "#ffcf6e", "mass": 0.7 },
+      { "name": "Blue Barrel", "role": "rolling obstacle", "x": 930, "y": 628, "radius": 40, "color": "#58f3ff", "mass": 1.5 },
+      { "name": "Spring Mailbox", "role": "elastic rebound", "x": 1130, "y": 636, "radius": 34, "color": "#b9ff6a", "mass": 1.1 }
+    ],
+    "startDialogue": [
+      "The garage is awake. The driveway is definitely not regulation size.",
+      "Peanut Rally Car is ready. The house has requested a gentle departure."
+    ],
+    "collisionDialogue": [
+      "That prop is now part of the course.",
+      "A bouncy contact. The AI Lookout approves of the comedy.",
+      "Impact recorded. The mailbox may need a minute."
+    ],
+    "endDialogue": [
+      "Driveway cleared! The workshop gates are open.",
+      "Nice run. The house waves you toward Wobble Works."
+    ]
+  },
+  {
+    "name": "Wobble Works",
+    "startX": 420,
+    "goalX": 1900,
+    "requiredHits": 3,
+    "objective": "Hit three workshop props and reach the gate.",
+    "props": [
+      { "name": "Blue Barrel", "role": "rolling obstacle", "x": 800, "y": 628, "radius": 40, "color": "#58f3ff", "mass": 1.5 },
+      { "name": "Crate Ramp", "role": "stackable puzzle", "x": 1050, "y": 628, "radius": 46, "color": "#d9a066", "mass": 2.2 },
+      { "name": "Spring Mailbox", "role": "elastic rebound", "x": 1320, "y": 636, "radius": 34, "color": "#b9ff6a", "mass": 1.1 },
+      { "name": "Wobble Sign", "role": "spinning marker", "x": 1570, "y": 632, "radius": 36, "color": "#ffcf6e", "mass": 1.0 },
+      { "name": "Toolbox Stack", "role": "heavy obstacle", "x": 1770, "y": 628, "radius": 44, "color": "#ff5f7e", "mass": 2.4 }
+    ],
+    "startDialogue": [
+      "Workshop route loaded. Please do not reorganize the barrels.",
+      "Wobble Works ahead: five props, one very small rally car."
+    ],
+    "collisionDialogue": [
+      "Workshop inventory changed position.",
+      "The chain reaction is becoming a chain reaction.",
+      "Contact logged. That crate has ambitious plans."
+    ],
+    "endDialogue": [
+      "Workshop cleared! One last course leads to the launch line.",
+      "Excellent wobbling. The inflatable bumper is waiting."
+    ]
+  },
+  {
+    "name": "Launch Line",
+    "startX": 420,
+    "goalX": 2480,
+    "requiredHits": 4,
+    "objective": "Tag four course props and cross the final finish.",
+    "props": [
+      { "name": "Starter Cone", "role": "soft marker", "x": 760, "y": 640, "radius": 28, "color": "#ffcf6e", "mass": 0.7 },
+      { "name": "Blue Barrel", "role": "rolling obstacle", "x": 1040, "y": 628, "radius": 40, "color": "#58f3ff", "mass": 1.5 },
+      { "name": "Crate Ramp", "role": "stackable puzzle", "x": 1320, "y": 628, "radius": 46, "color": "#d9a066", "mass": 2.2 },
+      { "name": "Spring Mailbox", "role": "elastic rebound", "x": 1610, "y": 636, "radius": 34, "color": "#b9ff6a", "mass": 1.1 },
+      { "name": "Inflatable Bumper", "role": "launch gag", "x": 1920, "y": 632, "radius": 54, "color": "#b36bff", "mass": 3.0 },
+      { "name": "Finish Sign", "role": "spinning marker", "x": 2220, "y": 632, "radius": 36, "color": "#ffcf6e", "mass": 1.0 }
+    ],
+    "startDialogue": [
+      "Final course loaded. The bumper insists it is completely safe.",
+      "Launch Line is live. Make the last impacts count!"
+    ],
+    "collisionDialogue": [
+      "That launch had excellent airtime.",
+      "Final-course collision logged. The finish is in sight.",
+      "A dramatic bounce for the rally finale."
+    ],
+    "endDialogue": [
+      "Rally complete! The AI Lookout saved the collision highlights.",
+      "Finish crossed. Peanut Rally Car is the neighborhood champion!"
+    ]
+  }
+]
