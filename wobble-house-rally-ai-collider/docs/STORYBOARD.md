@@ -31,6 +31,10 @@ Build the game from the ground up: start with a ground-level camera, a single fu
 3. **Ground-up camera:** the observer should feel near the road, not floating like a bird.
 4. **Replay-ready events:** every collision beat should be serializable for future AI training or cinematic replay.
 
+## Playable stage sequence
+
+The browser prototype uses `src/levels/stages.json` as its stage data format. Each stage defines its objective, finish position, collision props, and dialogue pools. The main menu introduces the controls and rally goal; players advance through Driveway Dash, Wobble Works, and Launch Line by meeting each collision target and crossing the finish. AI Lookout dialogue is selected randomly from the current stage's lines at launch, on collisions, and on completion.
+
 ## Expansion prompts
 
 - Add a steering challenge where the player routes the car through props in a funny-house neighborhood.

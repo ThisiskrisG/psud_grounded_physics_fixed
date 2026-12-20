@@ -28,10 +28,12 @@ The project starts from a simple but expressive scene:
 
 ## Run locally
 
-Open `src/index.html` directly in a browser, or serve it locally:
+Serve the prototype locally so the game can load its JSON stage file:
 
 ```bash
 python3 -m http.server 4174 --directory wobble-house-rally-ai-collider/src
 ```
 
-Then visit <http://127.0.0.1:4174/>.
+Then visit <http://127.0.0.1:4174/>. Use A/D or the left/right arrow keys to steer and W, Up, or Space to jump. Complete each stage's collision objective and cross its finish line to advance.
+
+Stage names, objectives, props, finish positions, and randomized dialogue are stored in [`src/levels/stages.json`](src/levels/stages.json).

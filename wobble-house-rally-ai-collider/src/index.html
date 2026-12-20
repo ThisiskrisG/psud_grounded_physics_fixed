@@ -45,6 +45,49 @@
       backdrop-filter: blur(14px);
     }
 
+    button {
+      border: 0;
+      border-radius: 0.75rem;
+      padding: 0.8rem 1.1rem;
+      color: #111827;
+      background: var(--sun);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: wait;
+      opacity: 0.55;
+    }
+
+    .screen {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background: rgba(8, 12, 24, 0.76);
+      backdrop-filter: blur(8px);
+    }
+
+    .screen[hidden] { display: none; }
+
+    .screen-card {
+      width: min(36rem, 100%);
+      padding: clamp(1.5rem, 5vw, 3rem);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 1.5rem;
+      background: #111827;
+      box-shadow: 0 1.5rem 5rem rgba(0, 0, 0, 0.5);
+    }
+
+    .screen-card h1 { margin: 0 0 0.75rem; color: var(--sun); }
+    .screen-card p { color: rgba(255, 255, 255, 0.78); line-height: 1.5; }
+    .screen-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+    .screen-error { color: #ff9a9a !important; }
+
     .hud {
       left: 1rem;
       top: 1rem;
@@ -74,6 +117,8 @@
       font-size: 0.85rem;
       line-height: 1.45;
     }
+
+    .hud .objective { margin-top: 0.55rem; color: #fff; }
 
     .metrics {
       display: grid;
@@ -169,9 +214,33 @@
 <body>
   <canvas id="scene" aria-label="Ground-up funny house car collision prototype"></canvas>
 
+  <section class="screen" id="mainMenu" aria-labelledby="menuTitle">
+    <div class="screen-card">
+      <h1 id="menuTitle">Wobble House Rally</h1>
+      <p>Race the Peanut Rally Car through three increasingly chaotic stages. Hit the required props, reach the finish line, and see what the AI Lookout makes of the mayhem.</p>
+      <p><strong>Controls:</strong> A/D or ←/→ to steer; W, ↑, or Space to jump.</p>
+      <p id="loadStatus" role="status">Loading stage files…</p>
+      <p class="screen-error" id="loadError" role="alert" hidden></p>
+      <div class="screen-actions"><button id="startButton" disabled>Start rally</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="endScreen" aria-labelledby="endTitle" hidden>
+    <div class="screen-card">
+      <h1 id="endTitle">Stage cleared!</h1>
+      <p id="endMessage"></p>
+      <div class="screen-actions">
+        <button id="nextStageButton">Next stage</button>
+        <button id="replayButton">Play again</button>
+        <button id="menuButton">Main menu</button>
+      </div>
+    </div>
+  </section>
+
   <section class="hud">
     <h1>Wobble House Rally AI Collider</h1>
-    <p>Ground-up prototype: a car exits a funny house, collides with props, and an AI observer narrates the physics.</p>
+    <p id="stageTitle">Three-stage rally</p>
+    <p class="objective" id="objectiveText">Start the rally to see your objective.</p>
     <div class="metrics">
       <div class="metric"><strong id="speedMetric">0</strong><span>speed</span></div>
       <div class="metric"><strong id="hitMetric">0</strong><span>hits</span></div>
@@ -186,10 +255,9 @@
   </section>
 
   <section class="storyboard" aria-label="Storyboard beats">
-    <div class="beat active"><strong>01 Wake house</strong><span>Garage blinks and nudges the car forward.</span></div>
-    <div class="beat"><strong>02 First roll</strong><span>Car taps cones at low speed.</span></div>
-    <div class="beat"><strong>03 Barrel surprise</strong><span>Rolling props trigger a chain reaction.</span></div>
-    <div class="beat"><strong>04 AI replay</strong><span>Observer labels the collision timeline.</span></div>
+    <div class="beat"><strong>01 Driveway Dash</strong><span>Wake the house and bump through the yard.</span></div>
+    <div class="beat"><strong>02 Wobble Works</strong><span>Navigate the rolling workshop props.</span></div>
+    <div class="beat"><strong>03 Launch Line</strong><span>Clear the bumper course and finish the rally.</span></div>
   </section>
 
   <script>
@@ -204,6 +272,11 @@
     const keys = new Set();
     const world = { width: 2600, height: 900, gravity: 1500, time: 0, hits: 0, beat: 1 };
     const camera = { x: 0, y: 0, zoom: 1 };
+    let stages = [];
+    let currentStage = null;
+    let currentStageIndex = -1;
+    let running = false;
+    let props = [];
     const car = {
       name: 'Peanut Rally Car',
       x: 420,
@@ -217,16 +290,20 @@
       grounded: false,
     };
 
-    const props = [
-      { name: 'Starter Cone', role: 'soft marker', x: 740, y: 640, radius: 28, vx: 0, vy: 0, color: '#ffcf6e', mass: 0.7 },
-      { name: 'Blue Barrel', role: 'rolling obstacle', x: 930, y: 628, radius: 40, vx: 0, vy: 0, color: '#58f3ff', mass: 1.5 },
-      { name: 'Spring Mailbox', role: 'elastic rebound', x: 1140, y: 636, radius: 34, vx: 0, vy: 0, color: '#b9ff6a', mass: 1.1 },
-      { name: 'Crate Ramp', role: 'stackable puzzle', x: 1360, y: 628, radius: 46, vx: 0, vy: 0, color: '#d9a066', mass: 2.2 },
-      { name: 'Inflatable Bumper', role: 'launch gag', x: 1600, y: 632, radius: 54, vx: 0, vy: 0, color: '#b36bff', mass: 3.0 },
-    ];
-
     const events = [];
     const groundY = 682;
+    const mainMenu = document.querySelector('#mainMenu');
+    const endScreen = document.querySelector('#endScreen');
+    const startButton = document.querySelector('#startButton');
+    const nextStageButton = document.querySelector('#nextStageButton');
+    const replayButton = document.querySelector('#replayButton');
+    const menuButton = document.querySelector('#menuButton');
+    const loadStatus = document.querySelector('#loadStatus');
+    const loadError = document.querySelector('#loadError');
+    const stageTitle = document.querySelector('#stageTitle');
+    const objectiveText = document.querySelector('#objectiveText');
+    const endTitle = document.querySelector('#endTitle');
+    const endMessage = document.querySelector('#endMessage');
 
     function resize() {
       const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -240,12 +317,11 @@
     }
 
     function recordCollision(source, target, impact) {
-      world.hits += 1;
-      world.beat = clamp(Math.ceil(world.hits / 2) + 1, 1, 4);
+      if (source.name === car.name) world.hits += 1;
       const summary = `${source.name} hit ${target.name}: ${target.role}; impact ${Math.round(impact)}.`;
       events.unshift({ summary, age: 0 });
       events.length = Math.min(events.length, 5);
-      observerText.textContent = `AI Lookout: ${summary}`;
+      observerText.textContent = `AI Lookout: ${summary} ${randomLine(currentStage.collisionDialogue)}`;
     }
 
     function collideCircle(a, b) {
@@ -305,12 +381,17 @@
         for (let j = i + 1; j < props.length; j += 1) collideCircle(props[i], props[j]);
       }
 
+      if (car.x >= currentStage.goalX && world.hits >= currentStage.requiredHits) {
+        completeStage();
+      }
+
       camera.x += (car.x - camera.x - innerWidth * 0.28) * (1 - Math.pow(0.001, dt));
       camera.x = clamp(camera.x, 0, world.width - innerWidth / camera.zoom);
       speedMetric.textContent = String(Math.round(Math.abs(car.vx)));
       hitMetric.textContent = String(world.hits);
-      beatMetric.textContent = String(world.beat).padStart(2, '0');
-      beatCards.forEach((card, index) => card.classList.toggle('active', index + 1 === world.beat));
+      beatMetric.textContent = String(currentStageIndex + 1).padStart(2, '0');
+      beatCards.forEach((card, index) => card.classList.toggle('active', index === currentStageIndex));
+      objectiveText.textContent = `${currentStage.objective} (${Math.min(world.hits, currentStage.requiredHits)}/${currentStage.requiredHits} hits)`;
       events.forEach((event) => { event.age += dt; });
     }
 
@@ -442,6 +523,18 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
+      if (currentStage) {
+        ctx.strokeStyle = '#b9ff6a';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(currentStage.goalX, groundY - 150);
+        ctx.lineTo(currentStage.goalX, groundY + 10);
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = '700 14px sans-serif';
+        ctx.fillText('FINISH', currentStage.goalX - 24, groundY - 160);
+      }
+
       drawFunnyHouse();
       drawObserverRays();
       props.forEach(drawProp);
@@ -459,16 +552,86 @@
     function frame(now) {
       const dt = Math.min(0.033, (now - last) / 1000);
       last = now;
-      update(dt);
+      if (running) update(dt);
       draw();
       requestAnimationFrame(frame);
     }
 
+    function randomLine(lines) {
+      return lines[Math.floor(Math.random() * lines.length)];
+    }
+
+    function startStage(index) {
+      currentStageIndex = index;
+      currentStage = stages[index];
+      if (!currentStage) throw new Error(`Missing stage at index ${index}.`);
+      car.x = currentStage.startX;
+      car.y = 610;
+      car.vx = 120;
+      car.vy = 0;
+      car.grounded = false;
+      camera.x = 0;
+      world.hits = 0;
+      world.beat = index + 1;
+      events.length = 0;
+      props = currentStage.props.map((prop) => ({ ...prop, vx: 0, vy: 0 }));
+      stageTitle.textContent = `Stage ${index + 1}: ${currentStage.name}`;
+      objectiveText.textContent = `${currentStage.objective} (0/${currentStage.requiredHits} hits)`;
+      observerText.textContent = `AI Lookout: ${randomLine(currentStage.startDialogue)}`;
+      mainMenu.hidden = true;
+      endScreen.hidden = true;
+      running = true;
+    }
+
+    function completeStage() {
+      running = false;
+      const finalStage = currentStageIndex === stages.length - 1;
+      endTitle.textContent = finalStage ? 'Rally complete!' : `Stage ${currentStageIndex + 1} cleared!`;
+      endMessage.textContent = randomLine(currentStage.endDialogue);
+      nextStageButton.hidden = finalStage;
+      replayButton.hidden = !finalStage;
+      endScreen.hidden = false;
+    }
+
+    function returnToMenu() {
+      running = false;
+      endScreen.hidden = true;
+      mainMenu.hidden = false;
+      observerText.textContent = 'Scanning funny house origin, car body, and nearby collision props...';
+      stageTitle.textContent = 'Three-stage rally';
+      objectiveText.textContent = 'Start the rally to see your objective.';
+    }
+
+    async function loadStages() {
+      try {
+        const response = await fetch('./levels/stages.json');
+        if (!response.ok) throw new Error(`Stage file request failed (${response.status}).`);
+        const data = await response.json();
+        if (!Array.isArray(data) || data.length < 1) throw new Error('Stage file must contain at least one stage.');
+        stages = data;
+        loadStatus.textContent = `${stages.length} stages ready.`;
+        startButton.disabled = false;
+      } catch (error) {
+        console.error('Unable to load rally stages:', error);
+        loadStatus.hidden = true;
+        loadError.hidden = false;
+        loadError.textContent = 'Could not load the stage files. Run the game from the local web server described in README.md.';
+      }
+    }
+
+    startButton.addEventListener('click', () => startStage(0));
+    nextStageButton.addEventListener('click', () => startStage(currentStageIndex + 1));
+    replayButton.addEventListener('click', () => startStage(0));
+    menuButton.addEventListener('click', returnToMenu);
     addEventListener('resize', resize);
-    addEventListener('keydown', (event) => keys.add(event.key.toLowerCase()));
+    addEventListener('keydown', (event) => {
+      keys.add(event.key.toLowerCase());
+      if (event.key.startsWith('Arrow') || event.key === ' ') event.preventDefault();
+    });
     addEventListener('keyup', (event) => keys.delete(event.key.toLowerCase()));
 
     resize();
+    loadStages();
     requestAnimationFrame(frame);
   </script>
 </body>
