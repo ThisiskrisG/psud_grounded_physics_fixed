@@ -34,6 +34,8 @@ Serve the prototype locally so the game can load its JSON stage file:
 python3 -m http.server 4174 --directory wobble-house-rally-ai-collider/src
 ```
 
-Then visit <http://127.0.0.1:4174/>. Use A/D or the left/right arrow keys to steer and W, Up, or Space to jump. Complete each stage's collision objective and cross its finish line to advance.
+Then visit <http://127.0.0.1:4174/>. Use A/D or the left/right arrow keys to steer and W, Up, or Space to jump. Standard-mapped Xbox controllers can steer with the left stick or D-pad, jump with A or D-pad Up, select with A/Start, and return to the menu with B after a stage. Complete each stage's collision objective and cross its finish line to advance.
+
+This is a browser game with Xbox controller support, not a native Xbox console package.
 
 Stage names, objectives, props, finish positions, and randomized dialogue are stored in [`src/levels/stages.json`](src/levels/stages.json).
